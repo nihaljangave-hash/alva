@@ -1,0 +1,77 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: azure-tools
+---
+# Backend Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: azure-tools-backend
+  namespace: azure-tools
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: azure-tools-backend
+  template:
+    metadata:
+      labels:
+        app: azure-tools-backend
+    spec:
+      containers:
+      - name: backend
+        image: your-registry/azure-tools-backend:latest
+        ports:
+        - containerPort: 3000
+---
+# Backend Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: azure-tools-backend-svc
+  namespace: azure-tools
+spec:
+  selector:
+    app: azure-tools-backend
+  ports:
+  - protocol: TCP
+    port: 3000
+    targetPort: 3000
+---
+# Frontend Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: azure-tools-frontend
+  namespace: azure-tools
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: azure-tools-frontend
+  template:
+    metadata:
+      labels:
+        app: azure-tools-frontend
+    spec:
+      containers:
+      - name: frontend
+        image: your-registry/azure-tools-frontend:latest
+        ports:
+        - containerPort: 80
+---
+# Frontend Service
+apiVersion: v1
+kind: Service
+metadata:
+  name: azure-tools-frontend-svc
+  namespace: azure-tools
+spec:
+  type: LoadBalancer # Or ClusterIP depending on Ingress setup
+  selector:
+    app: azure-tools-frontend
+  ports:
+  - protocol: TCP
+    port: 80
+    targetPort: 80

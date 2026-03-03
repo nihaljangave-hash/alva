@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  liquibase:
+    image: liquibase/liquibase:4.24
+    volumes:
+      - ./database:/liquibase/changelog
+    command: >
+      --url=jdbc:postgresql://host.docker.internal:5432/appcentraldb --username=app_central_pgsa --password=app_central_pgsa --changeLogFile=db.changelog-master.yaml update
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - DB_HOST=host.docker.internal
+      - DB_PORT=5432
+      - DB_USER=app_central_pgsa
+      - DB_PASSWORD=app_central_pgsa
+      - DB_NAME=appcentraldb
+    depends_on:
+      liquibase:
+        condition: service_completed_successfully
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
